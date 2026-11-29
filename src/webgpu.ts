@@ -467,8 +467,8 @@ function convertComputePipelineDescriptorWebToWasi(descriptor: GPUComputePipelin
         ...descriptor,
         layout: convertGpuLayoutWebToWasi(descriptor.layout),
         compute: {
+            ...descriptor.compute,
             module: (descriptor.compute.module as GPUShaderModule)[inner],
-            entryPoint: descriptor.compute.entryPoint,
             constants: convertConstantsWebToWasi(descriptor.compute.constants),
         },
     };
@@ -1763,15 +1763,37 @@ export class GPUCommandEncoder implements globalThis.GPUCommandEncoder {
                 return undefined;
             }
         });
+        let depthStencilAttachment: gfx.GpuRenderPassDepthStencilAttachment | undefined;
+        if (descriptor.depthStencilAttachment) {
+            depthStencilAttachment = {
+                ...descriptor.depthStencilAttachment,
+                view: (descriptor.depthStencilAttachment.view as GPUTextureView)[inner],
+            };
+        }
+        let timestampWrites: gfx.GpuRenderPassTimestampWrites | undefined;
+        if (descriptor.timestampWrites) {
+            timestampWrites = {
+                ...descriptor.timestampWrites,
+                querySet: (descriptor.timestampWrites.querySet as GPUQuerySet)[inner],
+            };
+        }
+        let occlusionQuerySet: gfx.GpuQuerySet | undefined;
+        if (descriptor.occlusionQuerySet)
+            occlusionQuerySet = (descriptor.occlusionQuerySet as GPUQuerySet)[inner];
         return new GPURenderPassEncoder(key, this[inner].beginRenderPass({
-            colorAttachments
+            ...descriptor,
+            colorAttachments,
+            depthStencilAttachment,
+            timestampWrites,
+            occlusionQuerySet,
+            maxDrawCount: numToBigIntOptional(descriptor.maxDrawCount),
         }));
     }
     beginComputePass(descriptor?: GPUComputePassDescriptor): GPUComputePassEncoder {
         let timestampWrites: gfx.GpuComputePassTimestampWrites | undefined;
         if (descriptor?.timestampWrites) {
             timestampWrites = {
-                ...timestampWrites,
+                ...descriptor.timestampWrites,
                 querySet: (descriptor.timestampWrites.querySet as GPUQuerySet)[inner],
             }
         }
