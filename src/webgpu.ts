@@ -558,7 +558,7 @@ function convertBufferToUint8Array(buffer: ArrayBufferView | ArrayBuffer | Share
         || buffer instanceof Float64Array
         || buffer instanceof DataView
     ) {
-        return new Uint8Array(buffer.buffer);
+        return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
     } else if (buffer instanceof ArrayBuffer || buffer instanceof SharedArrayBuffer) {
         return new Uint8Array(buffer);
     } else {
