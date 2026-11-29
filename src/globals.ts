@@ -1,4 +1,5 @@
-import { getGpu, GPU, GPUAdapter, GPUDeviceLostInfo, GPUDevice, GPUQueue, GPUBuffer, GPUBufferUsage, GPUMapMode, GPUTextureUsage, GPUTexture, GPUTextureView, GPUExternalTexture, GPUSampler, GPUBindGroupLayout, GPUPipelineLayout, GPUBindGroup, GPUShaderModule, GPUShaderStage, GPUComputePipeline, GPURenderPipeline, GPUColorWrite, GPUCommandEncoder, GPURenderPassEncoder, GPUComputePassEncoder, GPUCommandBuffer, GPUQuerySet, GPUAdapterInfo, GPUSupportedLimits, GPUSupportedFeatures, GPURenderBundleEncoder, GPURenderBundle, GPUError, GPUValidationError, GPUOutOfMemoryError, GPUInternalError, GPUPipelineError, WGSLLanguageFeatures } from "./webgpu";
+import { getGpu, GPU, GPUAdapter, GPUDeviceLostInfo, GPUDevice, GPUQueue, GPUBuffer, GPUBufferUsage, GPUMapMode, GPUTextureUsage, GPUTexture, GPUTextureView, GPUExternalTexture, GPUSampler, GPUBindGroupLayout, GPUPipelineLayout, GPUBindGroup, GPUShaderModule, GPUShaderStage, GPUComputePipeline, GPURenderPipeline, GPUColorWrite, GPUCommandEncoder, GPURenderPassEncoder, GPUComputePassEncoder, GPUCommandBuffer, GPUQuerySet, GPUAdapterInfo, GPUSupportedLimits, GPUSupportedFeatures, GPURenderBundleEncoder, GPURenderBundle, GPUError, GPUValidationError, GPUOutOfMemoryError, GPUInternalError, GPUPipelineError, GPUCompilationInfo, GPUCompilationMessage, WGSLLanguageFeatures } from "./webgpu";
+import { GPUCanvasContext } from "./canvas";
 
 class Navigator implements Pick<globalThis.Navigator, "gpu"> {
   gpu: GPU;
@@ -40,6 +41,8 @@ export function declareGlobals() {
   defineGlobal("GPUPipelineLayout", GPUPipelineLayout);
   defineGlobal("GPUBindGroup", GPUBindGroup);
   defineGlobal("GPUShaderModule", GPUShaderModule);
+  defineGlobal("GPUCompilationInfo", GPUCompilationInfo);
+  defineGlobal("GPUCompilationMessage", GPUCompilationMessage);
   defineGlobal("GPUShaderStage", GPUShaderStage);
   defineGlobal("GPUComputePipeline", GPUComputePipeline);
   defineGlobal("GPURenderPipeline", GPURenderPipeline);
@@ -51,6 +54,7 @@ export function declareGlobals() {
   defineGlobal("GPURenderBundleEncoder", GPURenderBundleEncoder);
   defineGlobal("GPURenderBundle", GPURenderBundle);
   defineGlobal("GPUQuerySet", GPUQuerySet);
+  defineGlobal("GPUCanvasContext", GPUCanvasContext);
   defineGlobal("GPUError", GPUError);
   defineGlobal("GPUValidationError", GPUValidationError);
   defineGlobal("GPUOutOfMemoryError", GPUOutOfMemoryError);
