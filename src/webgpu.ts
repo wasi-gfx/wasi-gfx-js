@@ -1493,13 +1493,12 @@ export class GPUBuffer implements globalThis.GPUBuffer {
     }
 
     unmap(): undefined {
-        if (!this._mappedRangeBuffer) {
-            throw new Todo();
+        if (this._mappedRangeBuffer) {
+            this[inner].getMappedRangeSetWithCopy(this._mappedRangeBuffer, this._mappedRangeOffset, this._mappedRangeSize);
+            this._mappedRangeBuffer = undefined;
+            this._mappedRangeOffset = undefined;
+            this._mappedRangeSize = undefined;
         }
-        this[inner].getMappedRangeSetWithCopy(this._mappedRangeBuffer, this._mappedRangeOffset, this._mappedRangeSize);
-        this._mappedRangeBuffer = undefined;
-        this._mappedRangeOffset = undefined;
-        this._mappedRangeSize = undefined;
         this[inner].unmap();
     }
 
