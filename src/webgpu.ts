@@ -1550,13 +1550,19 @@ export class GPUQueue implements globalThis.GPUQueue {
             elementSize = data.BYTES_PER_ELEMENT;
         }
 
-        this[inner].writeBufferWithCopy(
-            buffer[inner],
-            numToBigInt(bufferOffset),
-            convertBufferToUint8Array(data),
-            dataOffset === undefined ? undefined : numToBigInt(dataOffset) * BigInt(elementSize),
-            size === undefined ? undefined : numToBigInt(size) * BigInt(elementSize)
-        );
+        try {
+            this[inner].writeBufferWithCopy(
+                buffer[inner],
+                numToBigInt(bufferOffset),
+                convertBufferToUint8Array(data),
+                dataOffset === undefined ? undefined : numToBigInt(dataOffset) * BigInt(elementSize),
+                size === undefined ? undefined : numToBigInt(size) * BigInt(elementSize)
+            );
+        } catch (e) {
+            if (e instanceof Error && "payload" in e)
+                throw new DOMException((e as ComponentError<gfx.WriteBufferError>).payload.message, "OperationError");
+            throw e;
+        }
     }
 
     writeTexture(
