@@ -569,6 +569,15 @@ function isTypedArray(value: unknown): value is TypedArray {
         || value instanceof Float64Array;
 }
 
+// The generated types say `Uint32Array`, but componentize-qjs only accepts typed arrays for `list<u8>`, and panics on any other `list<T>` that isn't a plain `Array`.
+// componentize-js accept either, so only convert under componentize-qjs, which installs `globalThis.__cqjs`.
+// See https://github.com/bytecodealliance/jco/issues/2532#issuecomment-7250530220
+function toWitU32List(values: Uint32Array): Uint32Array {
+    if ("__cqjs" in globalThis)
+        return Array.from(values) as unknown as Uint32Array;
+    return values;
+}
+
 function setBindGroup(
     encoder: gfx.GpuComputePassEncoder | gfx.GpuRenderPassEncoder | gfx.GpuRenderBundleEncoder,
     index: GPUIndex32,
@@ -592,13 +601,13 @@ function setBindGroup(
                 dynamicOffsetsDataGfx = new Uint32Array(dynamicOffsetsData);
             }
         }
-        encoder.setBindGroup(index, bindGroupGfx, dynamicOffsetsDataGfx, undefined, undefined);
+        encoder.setBindGroup(index, bindGroupGfx, dynamicOffsetsDataGfx && toWitU32List(dynamicOffsetsDataGfx), undefined, undefined);
     } else if (dynamicOffsetsData instanceof Uint32Array && typeof dynamicOffsetsDataStart === "number" && typeof dynamicOffsetsDataLength === "number") {
         // overload:
         // `undefined setBindGroup(GPUIndex32 index, GPUBindGroup? bindGroup, [AllowShared] Uint32Array dynamicOffsetsData, GPUSize64 dynamicOffsetsDataStart, GPUSize32 dynamicOffsetsDataLength);`
         if (dynamicOffsetsDataStart + dynamicOffsetsDataLength > dynamicOffsetsData.length)
             throw new RangeError("dynamicOffsetsDataStart + dynamicOffsetsDataLength exceeds dynamicOffsetsData.length");
-        encoder.setBindGroup(index, bindGroupGfx, dynamicOffsetsData, numToBigInt(dynamicOffsetsDataStart), dynamicOffsetsDataLength);
+        encoder.setBindGroup(index, bindGroupGfx, toWitU32List(dynamicOffsetsData), numToBigInt(dynamicOffsetsDataStart), dynamicOffsetsDataLength);
     } else {
         throw new Unreachable;
     }
