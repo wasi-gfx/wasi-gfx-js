@@ -1206,9 +1206,16 @@ export class GPUDevice extends EventTarget implements globalThis.GPUDevice {
     }
 
     async popErrorScope(): Promise<GPUError | null> {
-        const err = await this[inner].popErrorScope();
-        if(err) {
-            return convertGpuErrorWasiToWeb(err);
+        let result: gfx.GpuError | undefined;
+        try {
+            result = await this[inner].popErrorScope();
+        } catch (e) {
+            if (e instanceof Error && "payload" in e)
+                throw new DOMException((e as ComponentError<gfx.PopErrorScopeError>).payload.message, "OperationError");
+            throw e;
+        }
+        if(result) {
+            return convertGpuErrorWasiToWeb(result);
         } else {
             return null;
         }
