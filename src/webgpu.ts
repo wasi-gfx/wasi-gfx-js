@@ -543,21 +543,7 @@ function convertRenderPipelineDescriptorWebToWasi(descriptor: GPURenderPipelineD
 function convertBufferToUint8Array(buffer: ArrayBufferView | ArrayBuffer | SharedArrayBuffer): Uint8Array {
     if (buffer instanceof Uint8Array) {
         return buffer;
-    } else if (
-        buffer instanceof Int8Array
-        || buffer instanceof Int16Array
-        || buffer instanceof Int32Array
-        || buffer instanceof Uint16Array
-        || buffer instanceof Uint32Array
-        || buffer instanceof Uint8ClampedArray
-        || buffer instanceof BigInt64Array
-        || buffer instanceof BigUint64Array
-        // TODO: enable next line if/when Float16Array is supported in StarlingMonkey
-        // || buffer instanceof Float16Array
-        || buffer instanceof Float32Array
-        || buffer instanceof Float64Array
-        || buffer instanceof DataView
-    ) {
+    } else if (isTypedArray(buffer) || buffer instanceof DataView) {
         return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
     } else if (buffer instanceof ArrayBuffer || buffer instanceof SharedArrayBuffer) {
         return new Uint8Array(buffer);
@@ -567,6 +553,22 @@ function convertBufferToUint8Array(buffer: ArrayBufferView | ArrayBuffer | Share
 }
 
 // helpers
+type TypedArray = Int8Array | Uint8Array | Uint8ClampedArray | Int16Array | Uint16Array | Int32Array | Uint32Array | Float16Array | Float32Array | Float64Array | BigInt64Array | BigUint64Array;
+function isTypedArray(value: unknown): value is TypedArray {
+    return value instanceof Int8Array
+        || value instanceof Uint8Array
+        || value instanceof Int16Array
+        || value instanceof Int32Array
+        || value instanceof Uint16Array
+        || value instanceof Uint32Array
+        || value instanceof Uint8ClampedArray
+        || value instanceof BigInt64Array
+        || value instanceof BigUint64Array
+        || ("Float16Array" in globalThis && value instanceof Float16Array)
+        || value instanceof Float32Array
+        || value instanceof Float64Array;
+}
+
 function setBindGroup(
     encoder: gfx.GpuComputePassEncoder | gfx.GpuRenderPassEncoder | gfx.GpuRenderBundleEncoder,
     index: GPUIndex32,
@@ -1226,11 +1228,19 @@ export class GPURenderBundleEncoder implements globalThis.GPURenderBundleEncoder
         this[inner] = i;
     }
     setImmediates(rangeOffset: GPUSize32, data: GPUAllowSharedBufferSource, dataOffset?: GPUSize64, dataSize?: GPUSize64): undefined {
+        // From the spec:
+        // > dataOffset: Offset into data to begin writing from. Given in elements if data is a TypedArray and bytes otherwise.
+        // > dataSize: Size of content to write from data. Given in elements if data is a TypedArray and bytes otherwise.
+        // https://www.w3.org/TR/webgpu/#dom-gpubindingcommandsmixin-setimmediates
+        let elementSize = 1;
+        if (isTypedArray(data)) {
+            elementSize = data.BYTES_PER_ELEMENT;
+        }
         this[inner].setImmediates(
             rangeOffset,
             convertBufferToUint8Array(data),
-            numToBigIntOptional(dataOffset),
-            numToBigIntOptional(dataSize)
+            dataOffset === undefined ? undefined : numToBigInt(dataOffset) * BigInt(elementSize),
+            dataSize === undefined ? undefined : numToBigInt(dataSize) * BigInt(elementSize)
         );
     }
     get __brand(): 'GPURenderBundleEncoder' {
@@ -1531,12 +1541,21 @@ export class GPUQueue implements globalThis.GPUQueue {
         dataOffset?: GPUSize64,
         size?: GPUSize64
     ): undefined {
+        // From the spec:
+        // > dataOffset: Offset in into data to begin writing from. Given in elements if data is a `TypedArray` and bytes otherwise.
+        // > size: Size of content to write from data to buffer. Given in elements if data is a `TypedArray` and bytes otherwise.
+        // https://www.w3.org/TR/webgpu/#dom-gpuqueue-writebuffer
+        let elementSize = 1;
+        if (isTypedArray(data)) {
+            elementSize = data.BYTES_PER_ELEMENT;
+        }
+
         this[inner].writeBufferWithCopy(
             buffer[inner],
             numToBigInt(bufferOffset),
             convertBufferToUint8Array(data),
-            numToBigIntOptional(dataOffset),
-            numToBigIntOptional(size)
+            dataOffset === undefined ? undefined : numToBigInt(dataOffset) * BigInt(elementSize),
+            size === undefined ? undefined : numToBigInt(size) * BigInt(elementSize)
         );
     }
 
@@ -1958,11 +1977,19 @@ export class GPUComputePassEncoder implements globalThis.GPUComputePassEncoder {
     }
 
     setImmediates(rangeOffset: GPUSize32, data: GPUAllowSharedBufferSource, dataOffset?: GPUSize64, dataSize?: GPUSize64): undefined {
+        // From the spec:
+        // > dataOffset: Offset into data to begin writing from. Given in elements if data is a TypedArray and bytes otherwise.
+        // > dataSize: Size of content to write from data. Given in elements if data is a TypedArray and bytes otherwise.
+        // https://www.w3.org/TR/webgpu/#dom-gpubindingcommandsmixin-setimmediates
+        let elementSize = 1;
+        if (isTypedArray(data)) {
+            elementSize = data.BYTES_PER_ELEMENT;
+        }
         this[inner].setImmediates(
             rangeOffset,
             convertBufferToUint8Array(data),
-            numToBigIntOptional(dataOffset),
-            numToBigIntOptional(dataSize)
+            dataOffset === undefined ? undefined : numToBigInt(dataOffset) * BigInt(elementSize),
+            dataSize === undefined ? undefined : numToBigInt(dataSize) * BigInt(elementSize)
         );
     }
 }
@@ -2022,11 +2049,19 @@ export class GPURenderPassEncoder implements globalThis.GPURenderPassEncoder {
         setBindGroup(this[inner], index, bindGroup, dynamicOffsetsData, dynamicOffsetsDataStart, dynamicOffsetsDataLength);
     }
     setImmediates(rangeOffset: GPUSize32, data: GPUAllowSharedBufferSource, dataOffset?: GPUSize64, dataSize?: GPUSize64): undefined {
+        // From the spec:
+        // > dataOffset: Offset into data to begin writing from. Given in elements if data is a TypedArray and bytes otherwise.
+        // > dataSize: Size of content to write from data. Given in elements if data is a TypedArray and bytes otherwise.
+        // https://www.w3.org/TR/webgpu/#dom-gpubindingcommandsmixin-setimmediates
+        let elementSize = 1;
+        if (isTypedArray(data)) {
+            elementSize = data.BYTES_PER_ELEMENT;
+        }
         this[inner].setImmediates(
             rangeOffset,
             convertBufferToUint8Array(data),
-            numToBigIntOptional(dataOffset),
-            numToBigIntOptional(dataSize)
+            dataOffset === undefined ? undefined : numToBigInt(dataOffset) * BigInt(elementSize),
+            dataSize === undefined ? undefined : numToBigInt(dataSize) * BigInt(elementSize)
         );
     }
     setPipeline(pipeline: GPURenderPipeline): undefined {
