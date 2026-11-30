@@ -35,3 +35,12 @@ export const key = Symbol("key");
 export function privateConstructorCalled(k: symbol) {
     if (k !== key) throw new TypeError("Illegal constructor.");
 }
+
+export function defineGlobal<T>(name: string, value: T) {
+    Object.defineProperty(globalThis, name, {
+        value,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+    });
+}
