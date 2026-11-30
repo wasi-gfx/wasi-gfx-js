@@ -12,8 +12,16 @@
             "default": "./dist/webgpu.js"
         },
         "./globals": {
-            "types": "./dist/globals.d.ts",
-            "default": "./dist/globals.js"
+            "types": "./dist/globals/index.d.ts",
+            "default": "./dist/globals/index.js"
+        },
+        "./globals/webgpu": {
+            "types": "./dist/globals/webgpu.d.ts",
+            "default": "./dist/globals/webgpu.js"
+        },
+        "./globals/canvas": {
+            "types": "./dist/globals/canvas.d.ts",
+            "default": "./dist/globals/canvas.js"
         }
     },
     "files": [
