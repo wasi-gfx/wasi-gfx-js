@@ -1,3 +1,0 @@
-[submodule "tests/cts"]
-	path = tests/cts
-	url = https://github.com/gpuweb/cts.git

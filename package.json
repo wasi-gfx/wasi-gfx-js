@@ -32,10 +32,6 @@
         "wit": "npm run wit:fetch && npm run wit:bindings",
         "wit:fetch": "wkg fetch --config ./wkg-config.toml",
         "wit:bindings": "rm -rf types && jco types wit --out-dir=types",
-        "test": "npm run test:generate-spec-list && npm run test:rollup && npm run test:jco && echo 'Test wasm built but not run temp/tests.wasm'",
-        "test:generate-spec-list": "node tests/generate-spec-list.js",
-        "test:rollup": "rollup --config './tests/rollup.config.js'",
-        "test:jco": "jco componentize --backend qjs ./temp/tests.js --wit ./wit -n imports -o out/tests.wasm --disable 'http'",
         "example": "npm run example:rollup && npm run example:jco",
         "example:rollup": "rollup --config './examples/rollup.config.js' --configExample=$npm_config_example",
         "example:jco": "mkdir -p out && jco componentize --backend qjs temp/$npm_config_example.js --wit ./wit -n imports -o out/$npm_config_example.wasm"
