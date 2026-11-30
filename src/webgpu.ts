@@ -451,6 +451,21 @@ function convertRequestDeviceErrorWasiToWeb(err: gfx.RequestDeviceError): TypeEr
     }
 }
 
+function convertGetMappedRangeErrorWasiToWeb(err: gfx.GetMappedRangeError): DOMException | RangeError | TypeError {
+    const kind = err.kind;
+    switch (kind.tag) {
+        case "operation-error":
+            return new DOMException(err.message, "OperationError");
+        case "range-error":
+            return new RangeError(err.message);
+        case "type-error":
+            return new TypeError(err.message);
+        default:
+            kind satisfies never;
+            throw new Unreachable;
+    }
+}
+
 function convertCreatePipelineErrorWasiToWeb(err: gfx.CreatePipelineError): GPUPipelineError {
     const kind = err.kind;
     switch (kind.tag) {
@@ -1502,7 +1517,13 @@ export class GPUBuffer implements globalThis.GPUBuffer {
         offset?: GPUSize64,
         size?: GPUSize64
     ): ArrayBuffer {
-        this._mappedRangeBuffer = this[inner].getMappedRangeGetWithCopy(numToBigIntOptional(offset), numToBigIntOptional(size)) as Uint8Array<ArrayBuffer>;
+        try {
+            this._mappedRangeBuffer = this[inner].getMappedRangeGetWithCopy(numToBigIntOptional(offset), numToBigIntOptional(size)) as Uint8Array<ArrayBuffer>;
+        } catch (e) {
+            if (e instanceof Error && "payload" in e)
+                throw convertGetMappedRangeErrorWasiToWeb((e as ComponentError<gfx.GetMappedRangeError>).payload);
+            throw e;
+        }
         this._mappedRangeOffset = numToBigIntOptional(offset);
         this._mappedRangeSize = numToBigIntOptional(size);
         return this._mappedRangeBuffer.buffer;
