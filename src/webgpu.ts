@@ -721,8 +721,50 @@ export class GPUAdapter implements globalThis.GPUAdapter {
     }
 }
 
+// The wit only exposes `has`, so the set-like members are built by probing every known name once.
+// See https://github.com/WebAssembly/wasi-webgpu/issues/83
+const knownFeatureNames: readonly GPUFeatureName[] = [
+    "core-features-and-limits",
+    "depth-clip-control",
+    "depth32float-stencil8",
+    "texture-compression-bc",
+    "texture-compression-bc-sliced-3d",
+    "texture-compression-etc2",
+    "texture-compression-astc",
+    "texture-compression-astc-sliced-3d",
+    "timestamp-query",
+    "indirect-first-instance",
+    "shader-f16",
+    "rg11b10ufloat-renderable",
+    "bgra8unorm-storage",
+    "float32-filterable",
+    "float32-blendable",
+    "clip-distances",
+    "dual-source-blending",
+    "subgroups",
+    "texture-formats-tier1",
+    "texture-formats-tier2",
+    "primitive-index",
+    "texture-component-swizzle",
+];
+
+const knownWgslLanguageFeatureNames: readonly string[] = [
+    "readonly_and_readwrite_storage_textures",
+    "packed_4x8_integer_dot_product",
+    "unrestricted_pointer_parameters",
+    "pointer_composite_access",
+    "uniform_buffer_standard_layout",
+    "texture_and_sampler_let",
+    "subgroup_id",
+    "subgroup_uniformity",
+    "swizzle_assignment",
+    "linear_indexing",
+    "texture_formats_tier1",
+];
+
 export class GPUSupportedFeatures implements globalThis.GPUSupportedFeatures {
     [inner]: gfx.GpuSupportedFeatures;
+    #supported: Set<string> | undefined;
     constructor(k: symbol, i: gfx.GpuSupportedFeatures) {
         privateConstructorCalled(k);
         this[inner] = i;
@@ -730,31 +772,38 @@ export class GPUSupportedFeatures implements globalThis.GPUSupportedFeatures {
     get __brand(): 'GPUSupportedFeatures' {
         return "GPUSupportedFeatures";
     }
+    get #set(): Set<string> {
+        if (!this.#supported)
+            this.#supported = new Set(knownFeatureNames.filter(name => this[inner].has(name)));
+        return this.#supported;
+    }
     get size(): number {
-        throw new Todo;
+        return this.#set.size;
     }
     has(value: string): boolean {
         return this[inner].has(value);
     }
     forEach(callbackfn: (value: string, value2: string, set: ReadonlySet<string>) => void, thisArg?: any): void {
-        throw new Todo;
+        for (const value of this.#set)
+            callbackfn.call(thisArg, value, value, this);
     }
     entries(): SetIterator<[string, string]> {
-        throw new Todo;
+        return this.#set.entries();
     }
     keys(): SetIterator<string> {
-        throw new Todo;
+        return this.#set.keys();
     }
     values(): SetIterator<string> {
-        throw new Todo;
+        return this.#set.values();
     }
     [Symbol.iterator](): SetIterator<string> {
-        throw new Todo;
+        return this.#set.values();
     }
 }
 
 export class WGSLLanguageFeatures implements globalThis.WGSLLanguageFeatures {
     [inner]: gfx.WgslLanguageFeatures;
+    #supported: Set<string> | undefined;
     constructor(k: symbol, i: gfx.WgslLanguageFeatures) {
         privateConstructorCalled(k);
         this[inner] = i;
@@ -762,26 +811,32 @@ export class WGSLLanguageFeatures implements globalThis.WGSLLanguageFeatures {
     get __brand(): 'WGSLLanguageFeatures' {
         return "WGSLLanguageFeatures";
     }
+    get #set(): Set<string> {
+        if (!this.#supported)
+            this.#supported = new Set(knownWgslLanguageFeatureNames.filter(name => this[inner].has(name)));
+        return this.#supported;
+    }
     get size(): number {
-        throw new Todo;
+        return this.#set.size;
     }
     has(value: string): boolean {
         return this[inner].has(value);
     }
     forEach(callbackfn: (value: string, value2: string, set: ReadonlySet<string>) => void, thisArg?: any): void {
-        throw new Todo;
+        for (const value of this.#set)
+            callbackfn.call(thisArg, value, value, this);
     }
     entries(): SetIterator<[string, string]> {
-        throw new Todo;
+        return this.#set.entries();
     }
     keys(): SetIterator<string> {
-        throw new Todo;
+        return this.#set.keys();
     }
     values(): SetIterator<string> {
-        throw new Todo;
+        return this.#set.values();
     }
     [Symbol.iterator](): SetIterator<string> {
-        throw new Todo;
+        return this.#set.values();
     }
 }
 
