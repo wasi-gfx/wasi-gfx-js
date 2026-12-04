@@ -390,16 +390,29 @@ function convertOrigin3DWebToWasi(origin: GPUOrigin3D): gfx.GpuOrigin3D {
     }
 }
 
+function convertGpuTextureViewWebToWasi(view: globalThis.GPUTexture | globalThis.GPUTextureView): gfx.GpuTextureView {
+    if (view instanceof GPUTexture)
+        return view.createView()[inner];
+    return (view as GPUTextureView)[inner];
+}
+
 function convertGpuBindingResourceWebToWasi(resource: GPUBindingResource): gfx.GpuBindingResource {
     if (resource instanceof GPUSampler) {
         return {
             tag: 'gpu-sampler',
             val: resource[inner],
         };
-    } else if (resource instanceof GPUTextureView) {
+    } else if (resource instanceof GPUTextureView || resource instanceof GPUTexture) {
         return {
             tag: 'gpu-texture-view',
-            val: resource[inner],
+            val: convertGpuTextureViewWebToWasi(resource),
+        };
+    } else if (resource instanceof GPUBuffer) {
+        return {
+            tag: 'gpu-buffer-binding',
+            val: {
+                buffer: resource[inner],
+            }
         };
     } else if ('buffer' in resource && resource.buffer instanceof GPUBuffer) {
         let offsetBitInt: bigint | undefined;
@@ -1864,14 +1877,14 @@ export class GPUCommandEncoder implements globalThis.GPUCommandEncoder {
         let colorAttachments: (gfx.GpuRenderPassColorAttachment | undefined)[] = Array.from(descriptor.colorAttachments).map(colorAttachment => {
             let resolveTarget: gfx.GpuTextureView | undefined;
             if (colorAttachment?.resolveTarget)
-                resolveTarget = (colorAttachment.resolveTarget as GPUTextureView)[inner];
+                resolveTarget = convertGpuTextureViewWebToWasi(colorAttachment.resolveTarget);
             let clearValue: gfx.GpuColor | undefined;
             if (colorAttachment?.clearValue)
                 clearValue = convertColorWebToWasi(colorAttachment.clearValue);
             if (colorAttachment) {
                 return {
                     ...colorAttachment,
-                    view: (colorAttachment.view as GPUTextureView)[inner],
+                    view: convertGpuTextureViewWebToWasi(colorAttachment.view),
                     resolveTarget,
                     clearValue,
                 }
@@ -1883,7 +1896,7 @@ export class GPUCommandEncoder implements globalThis.GPUCommandEncoder {
         if (descriptor.depthStencilAttachment) {
             depthStencilAttachment = {
                 ...descriptor.depthStencilAttachment,
-                view: (descriptor.depthStencilAttachment.view as GPUTextureView)[inner],
+                view: convertGpuTextureViewWebToWasi(descriptor.depthStencilAttachment.view),
             };
         }
         let timestampWrites: gfx.GpuRenderPassTimestampWrites | undefined;
