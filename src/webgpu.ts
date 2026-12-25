@@ -904,8 +904,20 @@ export class GPUSupportedLimits implements globalThis.GPUSupportedLimits {
     get maxStorageBuffersPerShaderStage(): number {
         return this[inner].maxStorageBuffersPerShaderStage();
     }
+    get maxStorageBuffersInVertexStage(): number {
+        return this[inner].maxStorageBuffersInVertexStage();
+    }
+    get maxStorageBuffersInFragmentStage(): number {
+        return this[inner].maxStorageBuffersInFragmentStage();
+    }
     get maxStorageTexturesPerShaderStage(): number {
         return this[inner].maxStorageTexturesPerShaderStage();
+    }
+    get maxStorageTexturesInVertexStage(): number {
+        return this[inner].maxStorageTexturesInVertexStage();
+    }
+    get maxStorageTexturesInFragmentStage(): number {
+        return this[inner].maxStorageTexturesInFragmentStage();
     }
     get maxUniformBuffersPerShaderStage(): number {
         return this[inner].maxUniformBuffersPerShaderStage();
