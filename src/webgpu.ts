@@ -676,6 +676,8 @@ export class GPU implements globalThis.GPU {
 export class GPUAdapter implements globalThis.GPUAdapter {
     [inner]: gfx.GpuAdapter;
     #info: GPUAdapterInfo | undefined;
+    #features: GPUSupportedFeatures | undefined;
+    #limits: GPUSupportedLimits | undefined;
 
     constructor(k: symbol, i: gfx.GpuAdapter) {
         privateConstructorCalled(k);
@@ -726,11 +728,21 @@ export class GPUAdapter implements globalThis.GPUAdapter {
     }
 
     get features(): GPUSupportedFeatures {
-        return new GPUSupportedFeatures(key, this[inner].features());
+        // From the spec:
+        // > [SameObject] readonly attribute GPUSupportedFeatures features;
+        // https://www.w3.org/TR/webgpu/#gpuadapter
+        if(!this.#features)
+            this.#features = new GPUSupportedFeatures(key, this[inner].features());
+        return this.#features;
     }
 
     get limits(): GPUSupportedLimits {
-        return new GPUSupportedLimits(key, this[inner].limits());
+        // From the spec:
+        // > [SameObject] readonly attribute GPUSupportedLimits limits;
+        // https://www.w3.org/TR/webgpu/#gpuadapter
+        if(!this.#limits)
+            this.#limits = new GPUSupportedLimits(key, this[inner].limits());
+        return this.#limits;
     }
 }
 
@@ -1071,6 +1083,9 @@ export class GPUDevice extends EventTarget implements globalThis.GPUDevice {
     [inner]: gfx.GpuDevice;
     #adapterInfo: GPUAdapterInfo | undefined;
     #lost: Promise<GPUDeviceLostInfo> | undefined;
+    #queue: GPUQueue | undefined;
+    #features: GPUSupportedFeatures | undefined;
+    #limits: GPUSupportedLimits | undefined;
 
     constructor(k: symbol, i: gfx.GpuDevice) {
         privateConstructorCalled(k);
@@ -1102,13 +1117,28 @@ export class GPUDevice extends EventTarget implements globalThis.GPUDevice {
         return this.#lost;
     }
     get features(): GPUSupportedFeatures {
-        return new GPUSupportedFeatures(key, this[inner].features());
+        // From the spec:
+        // > [SameObject] readonly attribute GPUSupportedFeatures features;
+        // https://www.w3.org/TR/webgpu/#gpudevice
+        if(!this.#features)
+            this.#features = new GPUSupportedFeatures(key, this[inner].features());
+        return this.#features;
     }
     get limits(): GPUSupportedLimits {
-        return new GPUSupportedLimits(key, this[inner].limits());
+        // From the spec:
+        // > [SameObject] readonly attribute GPUSupportedLimits limits;
+        // https://www.w3.org/TR/webgpu/#gpudevice
+        if(!this.#limits)
+            this.#limits = new GPUSupportedLimits(key, this[inner].limits());
+        return this.#limits;
     }
     get queue(): GPUQueue {
-        return new GPUQueue(key, this[inner].queue());
+        // From the spec:
+        // > [SameObject] readonly attribute GPUQueue queue;
+        // https://www.w3.org/TR/webgpu/#gpudevice
+        if(!this.#queue)
+            this.#queue = new GPUQueue(key, this[inner].queue());
+        return this.#queue;
     }
     get adapterInfo(): GPUAdapterInfo {
         // From the spec:
