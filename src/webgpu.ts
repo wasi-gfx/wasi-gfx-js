@@ -94,13 +94,14 @@ function bigIntToNumOptional(n: bigint | undefined): number | undefined {
     return bigIntToNum(n);
 }
 
-function convertFeatureNameWebToWasi(name: GPUFeatureName): gfx.GpuFeatureName {
+function convertFeatureNameWebToWasi(name: GPUFeatureName): gfx.GpuFeatureName | undefined {
     if (name === "texture-compression-bc-sliced-3d")
         return "texture-compression-bc-sliced3d";
     if (name === "texture-compression-astc-sliced-3d")
         return "texture-compression-astc-sliced3d";
     if (name === "subgroup-size-control" || name === "texture-compression-unaligned" || name === "atomic-vec2u-min-max")
-        throw new Todo;
+        // TODO: enable once in wasi:webgpu
+        return undefined;
     return name;
 }
 
@@ -686,8 +687,18 @@ export class GPUAdapter implements globalThis.GPUAdapter {
 
     async requestDevice(descriptor: GPUDeviceDescriptor = {}): Promise<GPUDevice> {
         let requiredFeatures: gfx.GpuFeatureName[] | undefined;
-        if (descriptor.requiredFeatures)
-            requiredFeatures = Array.from(descriptor.requiredFeatures).map(convertFeatureNameWebToWasi);
+        if (descriptor.requiredFeatures) {
+            requiredFeatures = [];
+            for (const name of descriptor.requiredFeatures) {
+                const converted = convertFeatureNameWebToWasi(name);
+                if (converted === undefined)
+                    // https://www.w3.org/TR/webgpu/#dom-gpuadapter-requestdevice
+                    // > Reject promise with a TypeError.
+                    // > Note: This is the same error that is produced if a feature name isn't known by the browser at all (in its GPUFeatureName definition).
+                    throw new TypeError(`unsupported feature name "${name}"`);
+                requiredFeatures.push(converted);
+            }
+        }
 
         let requiredLimits: gfx.RecordOptionGpuSize64 | undefined;
         if (descriptor.requiredLimits) {
